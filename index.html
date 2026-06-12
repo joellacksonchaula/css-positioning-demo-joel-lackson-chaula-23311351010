@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS Positioning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #010b9b;
+      --panel-bg: #f31010b0;
+      --border-color: #202736;
+      --sidebar-w: 260px;
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+      --gold: #fbbf24;
+      --green: #34d399;
+      --pink: #f472b6;
+      --muted: #707e94;
+      --border: 1px solid var(--border-color);
+      --mono: 'JetBrains Mono', monospace;
+      --navbar-h: 70px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: #e2e8f0;
+      min-height: 160vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Stars: localized inside solar system container ── */
+    #stars {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: #04060a;
+      border-radius: inherit;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: #fff;
+      animation: twinkle var(--d, 3s) ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from {
+        opacity: var(--o, .5);
+      }
+
+      to {
+        opacity: calc(var(--o, .5) * 0.1);
+      }
+    }
+
+    /* ════════════════════════════
+       SIDEBAR  —  position: fixed
+    ════════════════════════════ */
+    #sidebar {
+      background-color: #38bdf8;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      z-index: 100;
+      background: var(--panel-bg);
+      border-right: var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 30px 20px;
+      gap: 0;
+    }
+
+    .sb-fixed-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 4px;
+      padding: 4px 10px;
+      margin-bottom: 14px;
+      align-self: flex-start;
+    }
+
+    .sb-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 4px;
+      color: #ffffff;
+    }
+
+    .sb-unit {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .sb-divider {
+      height: 1px;
+      background: var(--border-color);
+      margin: 0 0 18px;
+    }
+
+    .pos-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pos-item {
+      background: rgba(255, 255, 255, 0.015);
+      border: var(--border);
+      border-radius: 6px;
+      padding: 11px 13px;
+    }
+
+    .pos-item-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .pos-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--c);
+      flex-shrink: 0;
+    }
+
+    .pos-name {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      color: var(--c);
+    }
+
+    .pos-what {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .pos-code {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--gold);
+      background: rgba(251, 191, 36, .08);
+      padding: 2px 7px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-top: 5px;
+    }
+
+    .sb-note {
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.6;
+      text-align: center;
+      padding-top: 16px;
+    }
+
+    .sb-note span {
+      display: block;
+      font-size: 15px;
+      animation: bob 1.8s ease-in-out infinite;
+      margin-top: 4px;
+    }
+
+    @keyframes bob {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(4px)
+      }
+    }
+
+    /* ════════════════════════════
+       MAIN LAYOUT
+    ════════════════════════════ */
+    #main {
+      margin-left: var(--sidebar-w);
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--navbar-h);
+      background: var(--panel-bg);
+      border-bottom: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      z-index: 90;
+    }
+
+    .nav-brand {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--blue);
+    }
+
+    .sticky-container {
+      position: sticky;
+      top: var(--navbar-h);
+      width: 100%;
+      background: #c81fce;
+      border-bottom: var(--border);
+      padding: 12px 40px;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sticky-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--purple);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sticky-status {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--green);
+      background: rgba(34, 151, 108, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      border-radius: 4px;
+      padding: 2px 8px;
+    }
+
+    /* Content Area & Columns */
+    .content-area {
+      width: 100%;
+      max-width: 1100px;
+      padding: 40px 40px 80px;
+    }
+
+    .content-header {
+      margin-bottom: 40px;
+      text-align: left;
+    }
+
+    .page-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      border-radius: 4px;
+      padding: 4px 10px;
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+
+    .page-sub {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Layout Grid */
+    .content-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 40px;
+      align-items: start;
+      width: 100%;
+    }
+
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .right-column {
+      position: relative;
+      height: 100%;
+    }
+
+    /* Sticky Inspector Widget */
+    .sticky-widget {
+      position: sticky;
+      top: 140px;
+      /* sticks below navbar + sticky-container */
+      background: var(--panel-bg);
+      border: var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .widget-tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      border-radius: 4px;
+      padding: 3px 8px;
+      align-self: flex-start;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .widget-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .widget-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .widget-divider {
+      height: 1px;
+      background: var(--border-color);
+    }
+
+    .widget-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .widget-tips {
+      background: rgba(255, 255, 255, 0.015);
+      border: var(--border);
+      border-radius: 6px;
+      padding: 12px;
+    }
+
+    .tip-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tip-text {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* ════════════════════════════
+       SOLAR SYSTEM
+    ════════════════════════════ */
+    .solar-stage {
+      position: relative;
+      width: 560px;
+      height: 560px;
+      flex-shrink: 0;
+      border: var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Sun */
+    .sun {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fffde0 0%, #fbbf24 40%, #f97316 72%, #dc2626 100%);
+      box-shadow: 0 0 24px 8px rgba(251, 191, 36, .5);
+      z-index: 10;
+    }
+
+    /* Orbit rings */
+    .ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Planet orbit wrapper */
+    .p-wrap {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform-origin: 0 0;
+      animation: orbit var(--period, 10s) linear infinite;
+      z-index: 3;
+    }
+
+    @keyframes orbit {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Planet body */
+    .planet {
+      position: absolute;
+      top: calc(-1 * var(--r));
+      left: var(--dist);
+      width: calc(var(--r) * 2);
+      height: calc(var(--r) * 2);
+      border-radius: 50%;
+      background: var(--clr);
+      cursor: pointer;
+      animation: counter var(--period, 10s) linear infinite;
+      transition: transform .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    .planet:hover {
+      transform: scale(1.3);
+    }
+
+    @keyframes counter {
+      to {
+        transform: rotate(-360deg);
+      }
+    }
+
+    /* Tooltip */
+    #tip {
+      position: fixed;
+      z-index: 9999;
+      background: var(--panel-bg);
+      border: var(--border);
+      border-radius: 6px;
+      padding: 9px 13px;
+      font-size: 12px;
+      max-width: 200px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity .15s, transform .15s;
+    }
+
+    #tip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #tip strong {
+      color: var(--gold);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    #tip small {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-family: var(--mono);
+    }
+
+    /* Position labels */
+    .pos-label-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: 1px solid;
+      margin: 4px 2px;
+      white-space: nowrap;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: start;
+      gap: 6px;
+    }
+
+    .scroll-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Scroll zone */
+    .scroll-zone {
+      width: 100%;
+      border-top: var(--border);
+      padding-top: 32px;
+    }
+
+    .scroll-zone h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+
+    .pos-row {
+      display: flex;
+      align-items: start;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .pos-row:last-child {
+      border-bottom: none;
+    }
+
+    .pr-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pr-text {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .pr-text strong {
+      color: #e2e8f0;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .content-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .right-column {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="tip"></div>
+
+  <!-- ══════════════════════════════════════════
+     SIDEBAR  —  position: fixed
+ ══════════════════════════════════════════ -->
+  <aside id="sidebar" style="background-color: rgba(5, 12, 73, 0.945)">
+    <span class="sb-fixed-tag"> position: fixed</span>
+
+    <div class="sb-title">CSS Positioning</div>
+    <div class="sb-unit">Web Demo</div>
+
+    <div class="sb-divider"></div>
+
+    <div class="pos-list">
+      <div class="pos-item">
+        <div class="pos-item-top">
+          <span class="pos-dot" style="--c:#000000;"></span>
+          <span class="pos-name" style="--c:#000000;color:#0d1014;">Static</span>
+        </div>
+        <div class="pos-what">Default. Element sits in normal document flow.</div>
+        <span class="pos-code">position: static</span>
+      </div>
+
+      <div class="pos-item">
+        <div class="pos-item-top">
+          <span class="pos-dot" style="--c:var(--purple);"></span>
+          <span class="pos-name" style="--c:var(--purple);color:var(--purple);">Relative</span>
+        </div>
+        <div class="pos-what">Stays in flow. Nudged with top/left/etc.</div>
+        <span class="pos-code">position: relative</span>
+      </div>
+
+      <div class="pos-item">
+        <div class="pos-item-top">
+          <span class="pos-dot" style="--c:var(--pink);"></span>
+          <span class="pos-name" style="--c:var(--pink);color:var(--pink);">Absolute</span>
+        </div>
+        <div class="pos-what">Out of flow. Anchored to nearest positioned parent.</div>
+        <span class="pos-code">position: absolute</span>
+      </div>
+
+      <div class="pos-item">
+        <div class="pos-item-top">
+          <span class="pos-dot" style="--c:var(--blue);"></span>
+          <span class="pos-name" style="--c:var(--blue);color:var(--blue);">Fixed</span>
+        </div>
+        <div class="pos-what">Pinned to the viewport. This sidebar is fixed.</div>
+        <span class="pos-code">position: fixed</span>
+      </div>
+
+      <div class="pos-item">
+        <div class="pos-item-top">
+          <span class="pos-dot" style="--c:var(--green);"></span>
+          <span class="pos-name" style="--c:var(--green);color:var(--green);">Sticky</span>
+        </div>
+        <div class="pos-what">Scrolls with page until a threshold, then sticks.</div>
+        <span class="pos-code">position: sticky</span>
+      </div>
+    </div>
+
+    <div class="sb-note">
+      Scroll down to see the<br />fixed effect in action
+      <span>↓</span>
+    </div>
+  </aside>
+
+  <!-- ══════════════════════════════════════════
+     MAIN PAGE
+ ══════════════════════════════════════════ -->
+  <main id="main">
+
+    <!-- Sticky Navbar -->
+    <nav class="navbar">
+      <div class="nav-brand">
+        <span>🌌</span> Orbit Explorer
+      </div>
+      <ul class="nav-links">
+        <li><a href="#stage" class="nav-link active">Solar System</a></li>
+        <li><a href="#rules-section" class="nav-link">Positioning Rules</a></li>
+      </ul>
+    </nav>
+
+
+    <div class="content-area">
+      <div class="content-header">
+        <div class="page-label"> CSS Positioning Demo</div>
+        <h1 class="page-title">Mini Solar System</h1>
+        <p class="page-sub">
+          Planets use <strong style="color:var(--pink)">position: absolute</strong> to orbit the sun.
+          The sidebar uses <strong style="color:var(--blue)">position: fixed</strong> — scroll down to see it stay put.
+        </p>
+      </div>
+
+      <div class="content-layout">
+        <!-- Main Content (Left Column) -->
+        <div class="main-column">
+          <!-- SOLAR STAGE: position relative → reference point for all planet absolutes -->
+          <div class="solar-stage" id="stage">
+            <div id="stars"></div>
+
+            <!-- Sun -->
+            <div class="sun" title="Sun — position: absolute, centered with transform"></div>
+
+            <!-- Mercury -->
+            <div class="ring" style="width:130px;height:130px;"></div>
+            <div class="p-wrap" style="--period:4s;">
+              <div class="planet" data-name="Mercury" data-css="top:-8px; left:65px"
+                style="--r:8px;--dist:65px;--period:4s;--clr:radial-gradient(circle,#c8a87a,#7a5c38);--glow:0 0 9px rgba(200,168,122,.8);">
+                ☿</div>
+            </div>
+
+            <!-- Venus -->
+            <div class="ring" style="width:190px;height:190px;"></div>
+            <div class="p-wrap" style="--period:7s;">
+              <div class="planet" data-name="Venus" data-css="top:-12px; left:95px"
+                style="--r:12px;--dist:95px;--period:7s;--clr:radial-gradient(circle,#f5e49a,#e8b44a,#c47a1a);--glow:0 0 13px rgba(232,180,74,.8);">
+                ♀</div>
+            </div>
+
+            <!-- Earth -->
+            <div class="ring" style="width:258px;height:258px;"></div>
+            <div class="p-wrap" style="--period:10s;">
+              <div class="planet" data-name="Earth" data-css="top:-14px; left:129px"
+                style="--r:14px;--dist:129px;--period:10s;--clr:radial-gradient(circle,#a8d5f0,#2980b9,#1a6b3c);--glow:0 0 16px rgba(56,130,200,.8);">
+                🌍</div>
+            </div>
+
+            <!-- Mars -->
+            <div class="ring" style="width:326px;height:326px;"></div>
+            <div class="p-wrap" style="--period:16s;">
+              <div class="planet" data-name="Mars" data-css="top:-10px; left:163px"
+                style="--r:10px;--dist:163px;--period:16s;--clr:radial-gradient(circle,#e8896a,#c0392b,#8b2200);--glow:0 0 11px rgba(200,60,43,.8);">
+                ♂</div>
+            </div>
+
+            <!-- Jupiter -->
+            <div class="ring" style="width:414px;height:414px;"></div>
+            <div class="p-wrap" style="--period:25s;">
+              <div class="planet" data-name="Jupiter" data-css="top:-20px; left:207px"
+                style="--r:20px;--dist:207px;--period:25s;--clr:radial-gradient(circle,#f0c27f,#c8834f,#a0522d);--glow:0 0 19px rgba(200,130,80,.8);">
+                ♃</div>
+            </div>
+
+            <!-- Saturn -->
+            <div class="ring" style="width:520px;height:520px;"></div>
+            <div class="p-wrap" style="--period:37s;">
+              <div class="planet" data-name="Saturn" data-css="top:-16px; left:260px"
+                style="--r:16px;--dist:260px;--period:37s;--clr:radial-gradient(circle,#f5deb3,#daa520,#b8860b);--glow:0 0 15px rgba(218,165,32,.8);">
+                ♄</div>
+            </div>
+          </div>
+
+          <!-- Legend showing position types used -->
+          <div class="legend">
+            <span class="pos-label-badge"
+              style="color:var(--purple);border-color:rgba(167,139,250,.35);background:rgba(167,139,250,.07);">
+              .solar-stage → position: relative
+            </span>
+            <span class="pos-label-badge"
+              style="color:var(--pink);border-color:rgba(244,114,182,.35);background:rgba(244,114,182,.07);">
+              .planet → position: absolute
+            </span>
+            <span class="pos-label-badge"
+              style="color:var(--blue);border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.07);">
+              #sidebar → position: fixed
+            </span>
+          </div>
+
+          <p class="scroll-hint">↓ Scroll down — the sidebar stays fixed, and the sticky container locks below the
+            navbar</p>
+
+          <!-- Scroll zone so the fixed sidebar effect is clearly visible -->
+          <div class="scroll-zone" id="rules-section">
+            <h3>Position types used on this page</h3>
+
+            <div class="pos-row">
+              <span class="pr-badge"
+                style="color:var(--purple);border-color:rgba(167,139,250,.4);background:rgba(167,139,250,.07);">relative</span>
+              <div class="pr-text"><strong>.solar-stage</strong> — sets the coordinate system. Planets are placed
+                relative to this container.</div>
+            </div>
+
+            <div class="pos-row">
+              <span class="pr-badge"
+                style="color:var(--pink);border-color:rgba(244,114,182,.4);background:rgba(244,114,182,.07);">absolute</span>
+              <div class="pr-text"><strong>Sun, orbit rings, planets</strong> — each one is absolutely placed inside
+                .solar-stage using top, left, and CSS animations.</div>
+            </div>
+
+            <div class="pos-row">
+              <span class="pr-badge"
+                style="color:var(--blue);border-color:rgba(56,189,248,.4);background:rgba(56,189,248,.07);">fixed</span>
+              <div class="pr-text"><strong>#sidebar</strong> — pinned to the browser window. Scroll this page and it
+                never moves.</div>
+            </div>
+
+            <div class="pos-row">
+              <span class="pr-badge"
+                style="color:var(--green);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.07);">sticky</span>
+              <div class="pr-text"><strong>.navbar & .sticky-container</strong> — move naturally with scrolling until
+                they hit their top offsets, then lock in place. The status bar sticks right beneath the navbar.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (Sticky Inspector Widget) -->
+        <aside class="right-column">
+          <div class="sticky-widget" id="sticky-panel">
+            <span class="widget-tag"> position: sticky</span>
+            <h4 class="widget-title">Inspector Widget</h4>
+            <p class="widget-desc">Stays pinned below the navigation bars as you scroll the page.</p>
+            <div class="widget-divider"></div>
+
+            <div class="widget-stat">
+              <span class="stat-label">Scroll Y:</span>
+              <span class="stat-val" id="widget-scroll-val">0px</span>
+            </div>
+            <div class="widget-stat">
+              <span class="stat-label">Widget State:</span>
+              <span class="stat-val" id="widget-state-val" style="color: var(--muted);">Floating</span>
+            </div>
+
+            <div class="widget-divider"></div>
+
+            <div class="widget-tips">
+              <div class="tip-title">Positioning Tip</div>
+              <p class="tip-text">Sticky elements toggle between relative and fixed positioning based on the viewport
+                scroll offset.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Stars (strictly contained inside solar-stage)
+    (function () {
+      const f = document.getElementById('stars');
+      if (f) {
+        for (let i = 0; i < 80; i++) {
+          const s = document.createElement('div');
+          s.className = 'star';
+          const sz = Math.random() * 1.8 + 0.4;
+          s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;--o:${(Math.random() * .5 + .15).toFixed(2)};--d:${(Math.random() * 4 + 2).toFixed(1)}s;animation-delay:${(Math.random() * 5).toFixed(1)}s`;
+          f.appendChild(s);
+        }
+      }
+    })();
+
+    // Planet tooltip
+    const tip = document.getElementById('tip');
+    document.querySelectorAll('.planet').forEach(p => {
+      p.addEventListener('mouseenter', () => {
+        tip.innerHTML = `<strong>${p.dataset.name}</strong><small>position: absolute;<br/>${p.dataset.css}</small>`;
+        tip.classList.add('show');
+      });
+      p.addEventListener('mousemove', e => {
+        tip.style.left = (e.clientX + 14) + 'px';
+        tip.style.top = (e.clientY - 10) + 'px';
+      });
+      p.addEventListener('mouseleave', () => tip.classList.remove('show'));
+    });
+
+    // Scroll Actions
+    const scrollStatus = document.getElementById('scroll-status');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const widgetScrollVal = document.getElementById('widget-scroll-val');
+    const widgetStateVal = document.getElementById('widget-state-val');
+
+    window.addEventListener('scroll', () => {
+      const scrollY = window.scrollY;
+
+      // Update sticky status container text
+      if (scrollY > 150) {
+        scrollStatus.innerHTML = `Locked at top (scrollY: ${Math.round(scrollY)}px)`;
+        scrollStatus.style.color = 'var(--blue)';
+        scrollStatus.style.borderColor = 'rgba(56, 189, 248, 0.3)';
+        scrollStatus.style.background = 'rgba(56, 189, 248, 0.08)';
+      } else {
+        scrollStatus.innerHTML = `Status: Orbiting Safely`;
+        scrollStatus.style.color = 'var(--green)';
+        scrollStatus.style.borderColor = 'rgba(52, 211, 153, 0.2)';
+        scrollStatus.style.background = 'rgba(52, 211, 153, 0.05)';
+      }
+
+      // Update sticky widget values
+      if (widgetScrollVal) {
+        widgetScrollVal.textContent = `${Math.round(scrollY)}px`;
+      }
+      if (widgetStateVal) {
+        if (scrollY >= 150) {
+          widgetStateVal.textContent = 'Sticking';
+          widgetStateVal.style.color = 'var(--green)';
+        } else {
+          widgetStateVal.textContent = 'Floating';
+          widgetStateVal.style.color = 'var(--muted)';
+        }
+      }
+
+      // Update active nav links
+      const rulesEl = document.getElementById('rules-section');
+      if (rulesEl) {
+        const rulesTop = rulesEl.getBoundingClientRect().top + window.scrollY - 150;
+        if (scrollY >= rulesTop) {
+          navLinks[0].classList.remove('active');
+          navLinks[1].classList.add('active');
+        } else {
+          navLinks[0].classList.add('active');
+          navLinks[1].classList.remove('active');
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>
